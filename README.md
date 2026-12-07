@@ -135,10 +135,20 @@ With [Ora](https://github.com/Altagen/Ora):
 ora install tofv
 ```
 
-Ora installs into `~/.local` without root, which covers `tofv-app` and `tofv`.
-TOFV also needs its root helper and polkit rule before Connect will work, so
-finish with `install-bin.sh` from the tarball (or `scripts/install-helper.sh`
-from a checkout). The first-run screen says so too.
+Ora checks `openfortivpn`, `pppd`, the keyring tools and the web view first, and offers
+your distribution's command for what is missing. It then puts `tofv-app` and `tofv` in
+`~/.local/bin` without root, and writes the launcher entry, the icons and the autostart
+entry. One step is left to you, because Ora never elevates: the root helper and its polkit
+rule. The install prints the command, and `tofv doctor` prints it again whenever the
+helper is missing or older than the app:
+
+```sh
+~/.local/share/ora/packages/tofv/<version>/tofv-<version>-linux-x86_64/install-bin.sh --helper
+```
+
+Run it once, and again after each `ora update tofv`. To remove TOFV, first
+`install-bin.sh --remove-helper` (the root part) and `--remove-user` (the launcher), then
+`ora uninstall tofv`.
 
 By hand:
 
@@ -148,6 +158,10 @@ cd tofv-0.1.0-linux-x86_64
 ./install-bin.sh      # same as install.sh, without the build step
 tofv-app
 ```
+
+`install-bin.sh` does everything by default. `--user` writes only the launcher, icons and
+autostart (what Ora runs), `--helper` only the root part; `--remove-user` and
+`--remove-helper` undo each.
 
 The tarball carries `tofv-app`, `tofv`, `tofv-helper`, `pinentry-tofv`, the
 polkit policy, the `.desktop` entry and the icons. It does **not** carry

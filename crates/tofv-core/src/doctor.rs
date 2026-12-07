@@ -92,9 +92,12 @@ pub fn appindicator_available() -> bool {
 fn helper_install_hint() -> String {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            // Unpacked release tarball: the script sits beside the binaries.
+            // Unpacked release tarball — by hand, or kept by an installer such
+            // as Ora in its own package folder: the script sits beside the
+            // binaries. The full path, because nobody is standing in that
+            // folder, and `--helper` because only the root part is asked for.
             if dir.join("install-bin.sh").is_file() {
-                return "./install-bin.sh".into();
+                return helper_hint_beside(dir);
             }
             // Source checkout: target/{debug,release}/tofv
             if dir.join("../../scripts/install.sh").is_file() {
@@ -108,6 +111,11 @@ fn helper_install_hint() -> String {
         }
     }
     "./install-bin.sh (release tarball) or ./scripts/install.sh (source checkout)".into()
+}
+
+/// The command that (re)installs the helper from the tarball unpacked in `dir`.
+fn helper_hint_beside(dir: &Path) -> String {
+    format!("{}/install-bin.sh --helper", dir.display())
 }
 
 /// Compiled-in version of whichever binary is asking.
@@ -193,8 +201,9 @@ pub fn report() -> DoctorReport {
             Some(v) => (
                 false,
                 format!(
-                    "{} is {v} but this app is {VERSION} — re-run install-bin.sh / install-helper.sh",
-                    p.display()
+                    "{} is {v} but this app is {VERSION} — run: {}",
+                    p.display(),
+                    helper_install_hint()
                 ),
             ),
             // Helpers built before 0.1.1 checked for root before parsing argv,
@@ -202,8 +211,9 @@ pub fn report() -> DoctorReport {
             None => (
                 false,
                 format!(
-                    "{} predates 0.1.1 (cannot report its version) — re-run install-bin.sh",
-                    p.display()
+                    "{} predates 0.1.1 (cannot report its version) — run: {}",
+                    p.display(),
+                    helper_install_hint()
                 ),
             ),
         };
@@ -281,6 +291,19 @@ fn item(id: &str, is_ok: bool, blocking: bool, detail: String) -> DoctorItem {
 
 #[cfg(test)]
 mod tests {
+    /// After an install by Ora the tarball lives in a versioned package folder nobody
+    /// stands in: the hint names the script in full, and only its root part.
+    #[test]
+    fn the_helper_hint_is_a_full_path_to_the_root_part() {
+        let hint = helper_hint_beside(Path::new(
+            "/home/u/.local/share/ora/packages/tofv/0.1.4/tofv-0.1.4-linux-x86_64",
+        ));
+        assert_eq!(
+            hint,
+            "/home/u/.local/share/ora/packages/tofv/0.1.4/tofv-0.1.4-linux-x86_64/install-bin.sh --helper"
+        );
+    }
+
     use super::*;
 
     #[test]
