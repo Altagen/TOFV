@@ -153,8 +153,8 @@ Run it once, and again after each `ora update tofv`. To remove TOFV, first
 By hand:
 
 ```sh
-tar xf tofv-0.1.0-linux-x86_64.tar.gz
-cd tofv-0.1.0-linux-x86_64
+tar xf tofv-0.1.4-linux-x86_64.tar.gz
+cd tofv-0.1.4-linux-x86_64
 ./install-bin.sh      # same as install.sh, without the build step
 tofv-app
 ```
