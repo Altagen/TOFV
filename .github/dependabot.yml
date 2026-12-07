@@ -4,9 +4,12 @@ version: 2
 # for the same action, because codeql-action/init and codeql-action/analyze are
 # separate entries. Eight CI runs for what is really three decisions is noise
 # that gets ignored, and ignored dependency PRs are how a project goes stale.
+#
+# Every entry targets develop: main only takes develop, at a release.
 updates:
   - package-ecosystem: github-actions
     directory: /
+    target-branch: develop
     schedule:
       interval: weekly
     commit-message:
@@ -17,6 +20,7 @@ updates:
 
   - package-ecosystem: cargo
     directory: /
+    target-branch: develop
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -31,6 +35,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /ui
+    target-branch: develop
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
